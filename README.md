@@ -15,12 +15,14 @@ Vim、Fcitx5 和 Pi，后续还可以增加开发 shell、独立软件包或 Nix
 - `usr/`：用户配置入口及各软件配置；密钥扫描脚本为 `usr/check-secrets.py`。
 - `usr/default.nix`：仓库内的 Home Manager 用户配置入口。
 - `default.nix`：使用 npins 固定版本构建 activation package。
-- `usr/packages.nix`：组合无需额外 Home Manager 配置的软件和应用包。
+- `usr/application.nix`：无需专门配置的软件清单。
+- `usr/packages.nix`：组合通用软件、Vim 和 Yosys 工具；各应用的 `home.nix` 安装自己的软件和服务。
 - `usr/environment.nix`：代理、PATH、Bash、alias、补全、direnv、fzf 和 Starship。
 - `usr/vim/`：隔离配置的 Neovim 包装器、插件和语言工具。
 - `usr/fcitx5/`：Fcitx5 构建、主题、词库、包装命令和用户 systemd 服务。
 - `usr/pi/`：Pi 包、键位、memory skill 与 DeepSeek 备用凭据配置；
   包含 API key 的本机配置不进入 Git。
+- `usr/yosys/`：`yosys-synth`（别名 `yosys-file`）和通用综合报告模板。
 - `usr/edge/`：可选 Edge 包装器，默认不安装。
 - `npins/`：固定外部源码版本，`default.nix` 不应手工修改。
 
@@ -110,6 +112,25 @@ Home Manager 或 npins。
    此处再运行一次可验证薄入口和后续更新流程。也可以执行
    `home-manager build` 只构建而不激活。后续不需要 `nix-shell`、`.envrc` 或 `nsh`。
 
+## 配置维护
+
+| 想修改的内容 | 入口 |
+| --- | --- |
+| 添加或移除普通软件 | `usr/application.nix` 的列表 |
+| Bash、代理、提示符、direnv | `usr/environment.nix` |
+| Fcitx5、Pi、Kitty、截图预览 | 对应目录的 `home.nix` |
+| Vim 外观和插件配置 | `usr/vim/init.lua`、`usr/vim/default.nix` |
+| Vim 补全、LSP 和项目会话 | `usr/vim/lua/nixconfig/lsp.lua`、`session.lua` |
+
+各模块直接声明软件列表，不再用 `mkShell` 中转；多输出软件也不会因提取
+`nativeBuildInputs` 而误装开发输出。`programs.home-manager.enable` 负责安装
+Home Manager 命令，Fcitx5 的生命周期由 systemd 用户服务管理。
+这些用户配置通过 `hms` 使用，不作为独立的 `nix-shell` 环境。
+
+修改配置后运行 `hms`。仅修改本地配置不需要 `npins update`；更新软件版本时
+才更新 pin。Pi 的公开模型清单与 DeepSeek 密钥读取命令在同一次 activation
+中合并，密钥仍只保留在本机。
+
 ## 版本更新
 
 普通构建只读取已固定的 pin。更新前先查看变化：
@@ -122,6 +143,20 @@ home-manager switch
 ```
 
 `ori-fcitx5` 已冻结，普通 `npins update` 不会移动它。
+
+## Yosys 综合报告
+
+运行 `hms` 激活后可直接使用；也可先单独构建工具，不切换用户配置：
+
+```bash
+tool=$(nix-build ~/work/NixConfig/usr/yosys/yosys.nix --no-out-link)
+"$tool/bin/yosys-synth" -s ~/path/to/UFU -t UFU -o ~/work/analysis/UFU
+```
+
+- `-s` 可重复传入 `.v`、`.sv`、目录或 `.f` 文件列表。目录默认优先使用 `filelist.f`，否则按文件名顺序递归收集 RTL；需要控制输入顺序或排除测试平台时，用 `-f FILELIST` 显式指定。列表中的相对路径以列表所在目录为基准。
+- `-t` 可省略；有多个候选顶层时建议显式指定。可用 `-I DIR` 和 `-D NAME[=VALUE]` 传入头文件目录及宏。默认优先用 `read_slang`，也可用 `--frontend verilog` 选择内建前端。只支持前端可综合的 RTL，不覆盖任意仿真语法。
+- 输出包括 `analysis.ys`、`yosys.log` 和编号的 `*-stat.txt`、`*-path.txt`；带空格路径的 Slang 输入可能额外生成供重跑使用的 `00-inputs.f`。从输出目录可运行 `yosys -l yosys.log -s analysis.ys` 复现；`--no-abc` 可跳过 ABC 后报告。
+- 路径报告是 `ltp -noff` 得到的组合拓扑深度，不是基于 Liberty 的时延或频率。
 
 ## Edge
 

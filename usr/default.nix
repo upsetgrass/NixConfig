@@ -11,6 +11,7 @@ in
     ./environment.nix
     ./screenshot/home.nix
     ./fcitx5/home.nix
+    ./kitty/home.nix
     ./pi/home.nix
   ];
 

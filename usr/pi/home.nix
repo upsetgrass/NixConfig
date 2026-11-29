@@ -10,6 +10,7 @@ let
     "npm:@laboon85/pi-arxiv@0.1.6" # 阅读公开 arXiv 论文
     "npm:pi-web-access@0.48.0" # 网页搜索与正文提取
     "npm:pi-open-tui@0.4.6" # 定制终端界面，需要 Pi 1.5.0 或更新版本
+    "npm:@shelken/pi-co-authored-by@0.2.19" # 自动添加协作者
   ];
 
   superpowers = pkgs.fetchFromGitHub {
@@ -20,7 +21,7 @@ let
   };
 in
 {
-  home.packages = [
+  home.packages = import ./default.nix { inherit pkgs; } ++ [
     (pkgs.writeShellScriptBin "pi-import-codex" ''
       export PI_SESSION_MANAGER_MODULE="${pi}/lib/node_modules/pi-monorepo/dist/core/session-manager.js"
       exec ${pkgs.nodejs_24}/bin/node ${./import-codex.mjs} "$@"
@@ -31,7 +32,7 @@ in
     # 用法：pi-install-plugins        （已装且版本一致的会跳过）
     (pkgs.writeShellScriptBin "pi-install-plugins" ''
       set -euo pipefail
-      ${lib.concatMapStringsSep "\n" (p: "${pi}/bin/pi install ${lib.escapeShellArg p}") piPlugins}
+      ${lib.concatMapStringsSep "\n" (p: "${pi}/bin/pi add ${lib.escapeShellArg p}") piPlugins}
       ${pi}/bin/pi list
     '')
   ];
@@ -41,12 +42,6 @@ in
   home.activation.piModelCatalog = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     ${pkgs.bash}/bin/bash ${./configure-models.sh} \
       ${pkgs.jq}/bin/jq ${pkgs.coreutils}/bin ${./models.json} ${pkgs.diffutils}/bin/cmp
-  '';
-
-  # Merge the credential source after the public catalog has been applied.
-  home.activation.deepseekPiAuth = lib.hm.dag.entryAfter [ "piModelCatalog" ] ''
-    ${pkgs.bash}/bin/bash ${./configure-deepseek.sh} \
-      ${pkgs.jq}/bin/jq ${pkgs.coreutils}/bin
   '';
 
   # 含密钥的 settings.json/models.json 保留为本机文件。

@@ -1,6 +1,5 @@
 {
   pkgs ? import (import ../../npins).nixpkgs { config.allowUnfree = true; },
-  stopServicesOnExit ? false,
   oriSource ? (import ../../npins).ori-fcitx5,
 }:
 
@@ -269,7 +268,7 @@ let
     echo "Fcitx5 did not become ready; see $cache_root/fcitx5.log" >&2
     exit 1
   '';
-  # Export shell variables so a parent shell can compose this application.
+  # Home Manager installs wrappers; the service controls the daemon lifetime.
   sessionVariables = {
     GTK_IM_MODULE = "fcitx";
     QT_IM_MODULE = "fcitx";
@@ -278,58 +277,9 @@ let
     GLFW_IM_MODULE = "ibus";
   };
 in
-pkgs.mkShell (sessionVariables // {
-  packages = [ launcher configtool applySettings firefoxLauncher edgeLauncher chromeLauncher fcitx5 ];
-
-  passthru = { inherit fcitx5 addons configFiles launcher configtool applySettings fontConfig emojiFile sogouDictionary sessionVariables stopServicesOnExit; };
-
-  shellHook = ''
-    nix_fcitx5_preexisting=0
-    nix_fcitx5_owned_pids=""
-    if ${pkgs.procps}/bin/pgrep -u "$(${pkgs.coreutils}/bin/id -u)" -x 'fcitx5|\.fcitx5-wrapped' >/dev/null; then
-      nix_fcitx5_preexisting=1
-    fi
-
-    if [ -z "''${DISPLAY:-}" ] && [ -z "''${WAYLAND_DISPLAY:-}" ]; then
-      echo "No graphical session detected; Fcitx5 was not started."
-    elif ${pkgs.procps}/bin/pgrep -u "$(${pkgs.coreutils}/bin/id -u)" -x fcitx >/dev/null; then
-      echo "Fcitx 4/Sogou is still running. Exit it first, then run: fcitx5-nix -d"
-    elif ! ${pkgs.gnugrep}/bin/grep -Fxq ${lib.escapeShellArg "${applySettings}/bin/fcitx5-nix-apply"} \
-      "''${XDG_CONFIG_HOME:-$HOME/.config}/nix-fcitx5/fcitx5/.nix-applied-version" 2>/dev/null; then
-      echo "New Fcitx5 configuration detected; applying automatically."
-      if ! ${applySettings}/bin/fcitx5-nix-apply; then
-        echo "Automatic apply failed; close the config window and retry fcitx5-nix-apply."
-      fi
-    elif ${pkgs.procps}/bin/pgrep -u "$(${pkgs.coreutils}/bin/id -u)" -x 'fcitx5|\.fcitx5-wrapped' >/dev/null; then
-      echo "Fcitx5 is already running; keeping the existing instance."
-    else
-      fcitx5_log_dir="''${XDG_CACHE_HOME:-$HOME/.cache}/nix-fcitx5"
-      ${pkgs.coreutils}/bin/mkdir -p "$fcitx5_log_dir"
-      if fcitx5-nix -d >"$fcitx5_log_dir/fcitx5.log" 2>&1 </dev/null; then
-        echo "Fcitx5 started in the background; ${if stopServicesOnExit then "it stops when this shell exits." else "it continues running after this shell exits."}"
-      else
-        echo "Fcitx5 failed to start; see $fcitx5_log_dir/fcitx5.log"
-      fi
-    fi
-    ${pkgs.lib.optionalString stopServicesOnExit ''
-      if [ "$nix_fcitx5_preexisting" = 0 ]; then
-        nix_fcitx5_owned_pids="$(${pkgs.procps}/bin/pgrep -u "$(${pkgs.coreutils}/bin/id -u)" -x 'fcitx5|\.fcitx5-wrapped' || true)"
-      fi
-      nix_fcitx5_cleanup() {
-        local pid
-        for pid in $nix_fcitx5_owned_pids; do
-          # Target only the daemon recorded at entry, not an unrelated service.
-          if ${pkgs.procps}/bin/pgrep -u "$(${pkgs.coreutils}/bin/id -u)" -x 'fcitx5|\.fcitx5-wrapped' | ${pkgs.gnugrep}/bin/grep -qx "$pid"; then
-            kill -TERM "$pid" 2>/dev/null || true
-          fi
-        done
-      }
-      trap nix_fcitx5_cleanup EXIT
-      echo "Exit cleanup enabled: this shell's Fcitx5 stops on exit."
-    ''}
-    echo "GUI settings: fcitx5-configtool"
-    echo "Configuration updates apply automatically; force reapply: fcitx5-nix-apply"
-    echo "Stop Fcitx5: fcitx5-remote -e"
-    echo "English by default; Shift toggles Pinyin; in Pinyin type /emoji to browse emoji."
-  '';
-})
+{
+  # The raw package also exports fcitx5-configtool. Install only our wrappers
+  # to avoid a collision; their runtime references retain the daemon package.
+  packages = [ launcher configtool applySettings firefoxLauncher edgeLauncher chromeLauncher ];
+  inherit launcher sessionVariables;
+}

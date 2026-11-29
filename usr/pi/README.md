@@ -1,7 +1,7 @@
 # Pi Home Manager 配置
 
-Pi 和 Node.js 由 `usr/packages.nix` 安装。Pi 1.5.2 在 `resume-package.nix`
-中单独固定，不改变其他软件使用的 Nixpkgs 版本。应用配置：
+Pi 和 Node.js 由 `usr/pi/home.nix` 读取本目录的 `default.nix` 软件列表安装。
+Pi 1.5.2 在 `resume-package.nix` 中单独固定，不改变其他软件使用的 Nixpkgs 版本。应用配置：
 
 ```bash
 home-manager switch
@@ -90,7 +90,7 @@ pi-install-plugins
 
 这个脚本只安装清单中的包，不会卸载清单之外的包。要移除 npm 包，先从
 `piPlugins` 删除对应项，再用 `pi remove npm:包名` 更新 Pi 本机的配置并卸载；
-如果原来是通过 `pi install -l` 安装的，就在相同项目里用 `pi remove -l npm:包名`。
+如果原来是通过 `pi add -l` 安装的，就在相同项目里用 `pi remove -l npm:包名`。
 用 `pi list` 检查结果，已打开的会话执行 `/reload` 加载变更。
 
 纯 skill 不需要走 npm 安装脚本。例如 `systematic-debugging` 固定到上游
@@ -114,7 +114,7 @@ skill。启用后可用 `/skill:systematic-debugging` 显式调用。
 - **npm 搜索**：<https://www.npmjs.com/search?q=keywords:pi-package>，或 
   `npm search keywords:pi-package`
 - **GitHub**：搜 topic [`pi-package`](https://github.com/topics/pi-package)，也可以直接
-  `pi install git:github.com/<owner>/<repo>@<tag>`
+  `pi add git:github.com/<owner>/<repo>@<tag>`
 - **Pi 官方文档**：`docs/packages.md`（包结构、`pi` manifest、资源过滤）
 
 装第三方包前先看源码：包里的扩展代码会执行，skill 还能让模型跑命令。
@@ -139,7 +139,8 @@ Pi 1.4.0/1.5.2 **没有**可以写进配置的排序项，排序状态也不持�
 继续保留为本机文件，不应复制进 Git 或 Nix Store。Home Manager activation
 将 `usr/pi/models.json` 的公开模型清单合并到本机 `models.json`，保留已有
 provider、凭据、连接设置和清单之外的模型；同 ID 的模型由仓库声明的元数据
-覆盖，其他本机字段保留。随后写入 DeepSeek 的密钥读取命令。
+覆盖，其他本机字段保留。`configure-models.sh` 在这一次合并中也写入
+DeepSeek 的密钥读取命令，避免连续两次重写同一份文件。
 
 ## 中转站模型清单
 

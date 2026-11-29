@@ -8,6 +8,7 @@ catalog_file=$3
 cmp_bin=$4
 models_dir="$HOME/.pi/agent"
 models_file="$models_dir/models.json"
+key_command="!$coreutils_bin/cat $HOME/.config/deepseek/api-key"
 
 if [[ -L $models_file ]]; then
   printf 'Refusing to replace symlink: %s\n' "$models_file" >&2
@@ -24,7 +25,7 @@ input_file=/dev/null
 if [[ -f $models_file ]]; then
   input_file=$models_file
 fi
-"$jq_bin" --slurp --slurpfile catalog "$catalog_file" '
+"$jq_bin" --slurp --slurpfile catalog "$catalog_file" --arg key_command "$key_command" '
   (.[0] // {}) |
   reduce ($catalog[0].providers | to_entries[]) as $provider (. // {};
     (.providers[$provider.key] // {}) as $local |
@@ -39,7 +40,8 @@ fi
         )
       }
     )
-  )
+  ) |
+  .providers.deepseek.apiKey = $key_command
 ' "$input_file" > "$temp_file"
 
 if [[ -f $models_file ]] && "$cmp_bin" -s "$temp_file" "$models_file"; then

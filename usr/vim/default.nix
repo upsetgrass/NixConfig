@@ -41,12 +41,22 @@ let
     EOF
   '';
 
+  # Opening a blank/root row can yield no node while the tree is redrawing.
+  # Guard the shared entry point used by Enter, double-click and split opens.
+  nvimTree = pkgs.vimPlugins.nvim-tree-lua.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace lua/nvim-tree/actions/node/open-file.lua \
+        --replace-fail 'local function open_or_expand_or_dir_up(node, mode, toggle_group, edit_opts)' 'local function open_or_expand_or_dir_up(node, mode, toggle_group, edit_opts)
+      if not node then return end'
+    '';
+  });
+
   neovim = pkgs.neovim.override {
     withPython3 = false;
     withRuby = false;
     withNodeJs = false;
     configure.packages.plugins.start = with pkgs.vimPlugins; [
-      nvim-tree-lua
+      nvimTree
       fzf-lua
       project-nvim
       outline-nvim
@@ -72,7 +82,7 @@ let
   };
 
   editorTools = with pkgs; [
-    fzf fd ripgrep imagemagick glib xclip wl-clipboard xdg-utils
+    fzf fd ripgrep imagemagick glib.out xclip wl-clipboard xdg-utils
     nil lua-language-server bash-language-server clang-tools pyright
     rust-analyzer marksman vscode-langservers-extracted typescript-language-server
     metals gopls
@@ -102,17 +112,9 @@ let
     unset VIMINIT EXINIT VIM VIMRUNTIME NVIM_APPNAME NVIM_RPLUGIN_MANIFEST
     unset LUA_PATH LUA_CPATH LUA_INIT LUA_INIT_5_1
 
-    ${neovim}/bin/nvim -u ${./init.lua} "$@"
+    ${neovim}/bin/nvim -u ${./.}/init.lua "$@"
   '';
 in
-
-pkgs.mkShell {
+{
   packages = [ vim ] ++ editorTools;
-
-  shellHook = ''
-    unalias vim 2>/dev/null || true
-    unset -f vim 2>/dev/null || true
-    hash -r
-    echo "nvim-nix shell: vim -> ${neovim}/bin/nvim"
-  '';
 }
