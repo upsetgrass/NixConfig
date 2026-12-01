@@ -59,6 +59,8 @@ in
       initial_window_width = "80c";
       initial_window_height = "20c";
       enabled_layouts = "splits";
+      # 悬停 Pi 等程序输出的超链接时显示真实路径或网址。
+      show_hyperlink_targets = "always";
       # 只统计有任务的窗格；后台任务也应避免被误关。
       confirm_os_window_close = "-1 count-background";
 
