@@ -41,7 +41,9 @@ Home Manager 管理：
 ## 终端标签状态
 
 `extensions/tab-status.ts` 让 GNOME Terminal 等支持动态标题的终端显示
-`[状态] π · 会话名 · 目录`，不依赖 Nerd Font。应用 Home Manager 后，
+`[状态] π · 会话名 · 目录`，不依赖 Nerd Font。除生命周期事件外，每秒核对
+Pi 的实际空闲状态并重发标题，避免启动失败或其他标题写入使状态长期停留在
+“运行中”；挂起时停止刷新，退出或重载时清理定时器。应用 Home Manager 后，
 已打开的每个 Pi 会话各自运行 `/reload`。
 
 | 状态 | 触发 |

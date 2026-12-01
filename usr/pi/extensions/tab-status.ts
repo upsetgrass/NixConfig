@@ -27,6 +27,7 @@ export default function tabStatus(pi: ExtensionAPI) {
   let removeInput: (() => void) | undefined;
   let resume: (() => void) | undefined;
   let renameTimer: ReturnType<typeof setTimeout> | undefined;
+  let refreshTimer: ReturnType<typeof setInterval> | undefined;
 
   function update(ctx: ExtensionContext) {
     if (ctx.mode !== "tui") return;
@@ -36,11 +37,25 @@ export default function tabStatus(pi: ExtensionAPI) {
     ctx.ui.setTitle(`[${labels[state]}] π · ${identity}`);
   }
 
+  function refresh(ctx: ExtensionContext) {
+    if (suspended) return;
+    // Preparing a run can fail without agent_settled. The live busy flag is authoritative.
+    if (!waiting && phase === "working" && ctx.isIdle()) {
+      phase = failed ? "error" : "idle";
+    }
+    update(ctx);
+  }
+
   pi.on("session_start", (_event, ctx) => {
     phase = "idle";
     waiting = false;
     failed = false;
     suspended = false;
+    if (ctx.mode === "tui") {
+      // Reassert the title even without a new lifecycle event (e.g. after other title writers).
+      refreshTimer = setInterval(() => refresh(ctx), 1000);
+      refreshTimer.unref();
+    }
     if (ctx.mode === "tui" && process.platform !== "win32") {
       // Observe the configured suspend key; leave Pi's actual job control alone.
       removeInput = ctx.ui.onTerminalInput((data) => {
@@ -93,6 +108,8 @@ export default function tabStatus(pi: ExtensionAPI) {
     }, 0);
   });
   pi.on("session_shutdown", (event, ctx) => {
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = undefined;
     removeInput?.();
     removeInput = undefined;
     if (resume) process.off("SIGCONT", resume);

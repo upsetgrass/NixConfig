@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, sources, ... }:
 
 let
   kitty = lib.getExe config.programs.kitty.package;
@@ -6,8 +6,21 @@ let
   mediaKeysSchema = "org.gnome.settings-daemon.plugins.media-keys";
   bindingPath = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/nix-kitty/";
   bindingSchema = "${mediaKeysSchema}.custom-keybinding:${bindingPath}";
+  nordwandMono = pkgs.runCommand "nordwand-mono-font" { nativeBuildInputs = [ pkgs.unzip ]; } ''
+    mkdir -p "$out/share/fonts/truetype"
+    unzip -j ${sources.nordwand-mono} '*.ttf' -d "$out/share/fonts/truetype"
+  '';
 in
 {
+  fonts.fontconfig.enable = true;
+  home.packages = [
+    nordwandMono
+    pkgs.sarasa-gothic # Sarasa Mono SC 来自仓库固定的 nixpkgs。
+    (pkgs.writeShellScriptBin "kitty-help" ''
+      exec ${pkgs.coreutils}/bin/cat ${./help.md}
+    '')
+  ];
+
   programs.kitty = {
     enable = true;
 
@@ -35,10 +48,10 @@ in
     };
 
     font = {
-      name = "monospace";
+      name = "Nordwand Mono";
       size = 14;
     };
-    shellIntegration.enableBashIntegration = true;
+    shellIntegration.enableBashIntegration = false;
 
     settings = {
       cursor_blink_interval = "0.8";
@@ -46,42 +59,34 @@ in
       initial_window_width = "80c";
       initial_window_height = "20c";
       enabled_layouts = "splits";
+      # 只统计有任务的窗格；后台任务也应避免被误关。
+      confirm_os_window_close = "-1 count-background";
 
       tab_bar_edge = "top";
       tab_bar_style = "separator";
-      active_tab_foreground = "#e2e2e3";
-      active_tab_background = "#2c2e34";
+      active_tab_foreground = "#2c2c2c";
+      active_tab_background = "#cccccc";
       active_tab_title_template = "🐱{fmt.fg.red}{bell_symbol}{activity_symbol}{fmt.fg.tab}{title}";
-      inactive_tab_foreground = "#2c2e34";
-      inactive_tab_background = "#e2e2e3";
+      inactive_tab_foreground = "#cccccc";
+      inactive_tab_background = "#2c2c2c";
 
-      # Tango Dark palette from nix_config.
-      background = "#2c2e34";
-      foreground = "#e2e2e3";
-      cursor = "#e2e2e3";
-      color0 = "#2c2e34";
-      color1 = "#cc0000";
-      color2 = "#4e9a06";
-      color3 = "#c4a000";
-      color4 = "#3465a4";
-      color5 = "#75507b";
-      color6 = "#06989a";
-      color7 = "#e2e2e3";
-      color8 = "#555753";
-      color9 = "#ef2929";
-      color10 = "#8ae234";
-      color11 = "#fce94f";
-      color12 = "#729fcf";
-      color13 = "#ad7fa8";
-      color14 = "#34e2e2";
-      color15 = "#eeeeec";
+      # 背景、正文和光标使用下方引入的 Tomorrow Night Eighties 原色。
     };
 
     keybindings = {
-      "alt+s" = "launch --cwd=current --location=hsplit";
-      "alt+v" = "launch --cwd=current --location=vsplit";
+      "ctrl+shift+tab" = "previous_window";
+      "ctrl+tab" = "next_window";
+      "ctrl+shift+[" = "no_op";
+      "ctrl+shift+]" = "no_op";
+      "ctrl+shift+w" = "close_window_with_confirmation ignore-shell";
+      "ctrl+shift+q" = "close_tab";
+      "ctrl+shift+f5" = "kitten ${./refresh-fonts.py} ${pkgs.fontconfig.lib}/lib/libfontconfig.so.1";
+      "ctrl+shift+h" = "no_op";
+      "ctrl+shift+e" = "no_op"; # 移除 Kitty 默认的 URL 提示/打开绑定。
+      "ctrl+shift+d" = "launch --cwd=current --location=hsplit";
+      "ctrl+shift+r" = "launch --cwd=current --location=vsplit";
       "ctrl+shift+t" = "launch --cwd=current --type=tab --location=neighbor";
-      "ctrl+shift+n" = "launch --cwd=current --type=os-window";
+      "ctrl+shift+n" = "no_op";
       "ctrl+shift+f" = "show_scrollback";
       "ctrl+equal" = "change_font_size all +2.0";
       "ctrl+shift+equal" = "change_font_size all +1.0";
@@ -92,11 +97,21 @@ in
     };
 
     mouseBindings."left click" = "ungrabbed mouse_handle_click selection prompt";
-    extraConfig = ''
+    extraConfig = lib.mkBefore ''
+      include ${./Tomorrow_Night_Eighties.conf}
+      symbol_map U+2E80-U+9FFF,U+F900-U+FAFF,U+FF00-U+FFEF,U+20000-U+323AF 等距更纱黑体 SC
       # Kitty uses a file name here. Child programs expect a D-Bus address.
       env IBUS_ADDRESS
     '';
   };
+
+  # Starship 会重写 PS1；最后加载 Kitty 集成，才能保留空闲提示符标记。
+  programs.bash.initExtra = lib.mkOrder 2000 ''
+    if [ -n "''${KITTY_INSTALLATION_DIR:-}" ]; then
+      export KITTY_SHELL_INTEGRATION="${config.programs.kitty.shellIntegration.mode}"
+      source "$KITTY_INSTALLATION_DIR/shell-integration/bash/kitty.bash"
+    fi
+  '';
 
   # GNOME can monitor this directory across Home Manager profile updates.
   xdg.dataFile."applications/kitty.desktop".source =

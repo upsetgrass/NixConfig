@@ -26,18 +26,11 @@
       "url": "https://github.com/Nixos/nixpkgs/archive/0bb2eedc20e4739f29e8045034f2828ad7054f8f.tar.gz",
       "hash": "sha256-fiPJ88izTVucjeo2EQ3jk4aWmLg03I1D4vxnX2QjEgE="
     },
-    "outline-treesitter-provider": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "epheien",
-        "repo": "outline-treesitter-provider.nvim"
-      },
-      "branch": "main",
-      "submodules": false,
-      "revision": "22dda7329cf608368cbf725effd43daf98c27f32",
-      "url": "https://github.com/epheien/outline-treesitter-provider.nvim/archive/22dda7329cf608368cbf725effd43daf98c27f32.tar.gz",
-      "hash": "sha256-PFRiaQPxh+PPFGF1+yMIJIM/tGDOH7CO0xyoayDn78I="
+    "nordwand-mono": {
+      "type": "Url",
+      "url": "https://github.com/tywr/Nordwand-Mono/releases/download/1.6.0/NordwandMono-TTF.zip",
+      "unpack": false,
+      "hash": "sha256-D/vuVSCsQ2y6fNeXHD0tg6tvUvPWGuDaH8ApPFQoris="
     },
     "ori-fcitx5": {
       "type": "Git",
@@ -52,6 +45,19 @@
       "url": "https://github.com/Reverier-Xu/Ori-fcitx5/archive/d2cf5df38f11e4e14dcf9436af5b9f8fa0087c55.tar.gz",
       "hash": "sha256-46O/wCRphjVkYCbr29QqyiGBG27u3UG2DnrInZSQkIA=",
       "frozen": true
+    },
+    "outline-treesitter-provider": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "epheien",
+        "repo": "outline-treesitter-provider.nvim"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "22dda7329cf608368cbf725effd43daf98c27f32",
+      "url": "https://github.com/epheien/outline-treesitter-provider.nvim/archive/22dda7329cf608368cbf725effd43daf98c27f32.tar.gz",
+      "hash": "sha256-PFRiaQPxh+PPFGF1+yMIJIM/tGDOH7CO0xyoayDn78I="
     }
   },
   "version": 8

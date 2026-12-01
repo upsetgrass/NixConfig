@@ -20,6 +20,9 @@ return function(startup_arg_path, outline)
     local dir = type(path) == "string" and path ~= "" and path or vim.fn.getcwd()
     if vim.fn.isdirectory(dir) == 0 then dir = vim.fn.fnamemodify(dir, ":h") end
     dir = vim.fs.normalize(vim.fn.resolve(dir))
+    -- A directory argument is an explicit workspace, even without markers.
+    if path ~= "" and vim.fn.isdirectory(path) == 1 then return dir end
+    local fallback = dir
     while dir ~= "/" and dir ~= "." do
       for _, marker in ipairs(project_markers) do
         if vim.fn.filereadable(dir .. "/" .. marker) == 1
@@ -29,7 +32,7 @@ return function(startup_arg_path, outline)
       end
       dir = vim.fn.fnamemodify(dir, ":h")
     end
-    return vim.fn.getcwd()
+    return fallback
   end
 
   -- A Neovim process represents one project session.  Keep this root fixed:
@@ -197,13 +200,13 @@ return function(startup_arg_path, outline)
       return
     end
     local root = session_root
+    if vim.fn.getcwd() ~= root then
+      vim.cmd("cd " .. vim.fn.fnameescape(root))
+    end
     local path = session_path(root)
     if vim.fn.filereadable(path) == 0 then return end
     local ok, state = pcall(vim.json.decode, table.concat(vim.fn.readfile(path), "\n"))
     if not ok or type(state) ~= "table" or state.root ~= root then return end
-    if vim.fn.getcwd() ~= root then
-      vim.cmd("silent! cd " .. vim.fn.fnameescape(root))
-    end
     local explicit_file = arg_path ~= "" and vim.fn.isdirectory(arg_path) == 0
     for _, file in ipairs(state.files or {}) do
       if project_file(file, root) then
