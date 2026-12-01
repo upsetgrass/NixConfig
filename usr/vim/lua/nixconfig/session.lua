@@ -1,5 +1,6 @@
 -- 按项目保存与恢复窗口布局、树展开状态和光标位置。
 return function(startup_arg_path, outline)
+  local layout_sizes = require("nixconfig.layout")
   local session_dir = vim.env.NVIM_NIX_SESSION_DIR or vim.fn.expand("~/.local/state/nvim-nix/sessions")
   local last_code_file
   local project_markers = {
@@ -174,7 +175,7 @@ return function(startup_arg_path, outline)
         outline_view = window_view(outline_win),
         code_layout = code_layout, code_windows = code_windows,
         active_code_id = win_to_id[code_win], focus_code_id = win_to_id[current_win],
-        window_count = #vim.api.nvim_list_wins(), winrestcmd = vim.fn.winrestcmd(),
+        window_count = #vim.api.nvim_list_wins(), window_geometry = layout_sizes.capture(),
         focus = current_win == tree_win and "tree"
           or current_win == outline_win and "outline" or "code",
       }
@@ -266,9 +267,8 @@ return function(startup_arg_path, outline)
         break
       end
     end
-    if type(state.winrestcmd) == "string"
-      and #vim.api.nvim_list_wins() == tonumber(state.window_count) then
-      pcall(vim.cmd, "silent! " .. state.winrestcmd)
+    if vim.fn.winnr("$") == tonumber(state.window_count) then
+      layout_sizes.apply(state.window_geometry or layout_sizes.from_legacy(state.winrestcmd))
     end
     if type(state.code_windows) == "table" then
       for id, saved in ipairs(state.code_windows) do

@@ -149,7 +149,7 @@ require("nvim-tree").setup({
   -- overwrite the per-project expansion state restored below.  <leader>E
   -- remains the explicit "reveal current file" action.
   update_focused_file = { enable = false },
-  view = { side = "left" },
+  view = { side = "left", width = function() return math.max(12, math.floor(vim.o.columns * 0.15)) end },
   filters = { git_ignored = false },
   git = {
     enable = true,
@@ -449,8 +449,8 @@ outline.setup({
   },
   outline_window = {
     position = "right",
-    relative_width = false,
-    width = 32,
+    relative_width = true,
+    width = 15,
     focus_on_open = false,
     auto_close = false,
     auto_jump = false,
@@ -693,3 +693,4 @@ end
 vim.keymap.set("n", "<leader>h", show_personal_help, { desc = "Toggle personal Vim help" })
 
 require("nixconfig.session")(startup_arg_path, outline)
+require("nixconfig.layout").setup()
