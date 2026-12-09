@@ -24,6 +24,7 @@ Vim、Fcitx5 和 Pi，后续还可以增加开发 shell、独立软件包或 Nix
   包含 API key 的本机配置不进入 Git。
 - `usr/yosys/`：`yosys-synth`（别名 `yosys-file`）和通用综合报告模板。
 - `usr/edge/`：可选 Edge 包装器，默认不安装。
+- `usr/crossdeck/`：CrossDesk 官方 x64 标准版 DEB 的 Nix 打包，见[打包与依赖匹配说明](usr/crossdeck/README.md)。
 - `npins/`：固定外部源码版本，`default.nix` 不应手工修改。
 
 ## 快速开始（首次部署）

@@ -12,6 +12,7 @@ in
     ./screenshot/home.nix
     ./fcitx5/home.nix
     ./kitty/home.nix
+    ./crossdeck/home.nix
     ./pi/home.nix
   ];
 
