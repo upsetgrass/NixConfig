@@ -642,12 +642,67 @@ require("nixconfig.lsp")(fzf, fzf_bottom_window)
 require("snacks").setup({
   image = {
     enabled = true,
-    doc = { enabled = true, inline = false, float = true, max_width = 80, max_height = 30 },
+    convert = {
+      notify = true,
+      mermaid = function()
+        local theme = vim.o.background == "light" and "neo" or "neo-dark"
+        return { "-i", "{src}", "-o", "{file}", "-b", "transparent", "-t", theme, "-s", "{scale}" }
+      end,
+    },
+    doc = {
+      enabled = true, inline = false, float = false,
+      relative = "win", row = 1, col = 1,
+      max_width = 80, max_height = 30,
+    },
   },
 })
-vim.keymap.set("n", "<leader>i", function()
-  Snacks.image.hover()
-end, { desc = "Preview image under cursor" })
+local function size_image_preview()
+  if vim.bo.buftype ~= "" then return end
+  local win = vim.api.nvim_get_current_win()
+  Snacks.image.config.doc.max_width = math.max(1, vim.api.nvim_win_get_width(win) - 12)
+  Snacks.image.config.doc.max_height = math.max(1, vim.api.nvim_win_get_height(win) - 8)
+end
+vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter", "WinResized", "VimResized" }, {
+  callback = size_image_preview,
+})
+size_image_preview()
+local manual_image_preview = false
+local image_doc = Snacks.image.doc
+local open_image_hover = image_doc.hover
+local close_image_hover = image_doc.hover_close
+image_doc.hover = function()
+  if manual_image_preview then open_image_hover() end
+end
+local function toggle_document_image(kind)
+  if manual_image_preview then
+    manual_image_preview = false
+    close_image_hover()
+    return
+  end
+  local buf = vim.api.nvim_get_current_buf()
+  local cursor = vim.api.nvim_win_get_cursor(0)
+  Snacks.image.doc.find(buf, function(images)
+    for _, image in ipairs(images) do
+      local range = image.range
+      local under_cursor = range and (
+        (range[1] == range[3] and cursor[1] == range[1]
+          and cursor[2] >= range[2] and cursor[2] <= range[4])
+        or (range[1] ~= range[3] and cursor[1] >= range[1] and cursor[1] <= range[3])
+      )
+      if under_cursor and (kind ~= "mermaid" or image.type == "chart") then
+        size_image_preview()
+        manual_image_preview = true
+        image_doc.hover()
+        return
+      end
+    end
+    vim.notify(kind == "mermaid" and "光标不在 Mermaid 代码块内" or "光标位置没有可预览的图片或图表", vim.log.levels.INFO)
+  end)
+end
+vim.keymap.set("n", "<leader>i", function() toggle_document_image("any") end,
+  { desc = "Toggle image or Mermaid preview" })
+vim.keymap.set("n", "<leader>mm", function() toggle_document_image("mermaid") end,
+  { desc = "Toggle Mermaid preview in current window" })
 
 local personal_help_win
 local function show_personal_help()

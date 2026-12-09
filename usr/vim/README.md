@@ -132,7 +132,9 @@ Treesitter 负责语法高亮；`:LspInfo` 查看 LSP 连接，`:Inspect` 查看
 
 ## Markdown 图片
 
-`snacks.nvim` 已启用图片文档功能。为避免部分终端对行内占位符支持不完整导致布局变形，当前使用浮动预览而不是强制把图片嵌入文本行。把光标放在 `![说明](图片路径)` 上按 `<leader>i` 预览；`:checkhealth snacks` 可检查终端和图片依赖。图片路径相对于 Markdown 文件目录。
+`snacks.nvim` 已启用图片文档功能，但不会自动弹出预览。把光标放在 `![说明](图片路径)` 上按 `<leader>i` 打开浮动图片；再次按 `<leader>i` 关闭。`:checkhealth snacks` 可检查终端和图片依赖。图片路径相对于 Markdown 文件目录。
+
+在 Kitty 中也支持直接查看 Markdown 的 Mermaid 图：把光标放在 ` ```mermaid ` 代码块内部，普通模式按 `<leader>mm` 打开浮动图片，再按一次关闭；`<leader>i` 也可切换图片或 Mermaid 预览。预览只覆盖当前正文窗口，不会遮挡文件树、右侧大纲或相邻代码分屏；图片会按窗口大小缩放。需要主动按键才会显示预览，移动光标不会自动弹窗。本地使用 Nix 固定的 Mermaid CLI 12.0.0、Chromium、ELK 布局及 Neo 明暗主题，不依赖网页预览插件内置的 Mermaid；图内配置可以覆盖默认布局。首次渲染需要启动本地 Chromium，图片缓存在专用 Neovim 缓存目录中。其他终端需支持 Kitty 图片协议。
 
 ## Markdown 整篇预览
 

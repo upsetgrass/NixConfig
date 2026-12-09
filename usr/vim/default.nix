@@ -81,7 +81,13 @@ let
     ];
   };
 
+  mermaidConfig = pkgs.writeText "nvim-mermaid.json" ''{"layout":"elk"}'';
+  mermaidRenderer = pkgs.writeShellScriptBin "mmdc" ''
+    exec ${pkgs.mermaid-cli}/bin/mmdc --configFile ${mermaidConfig} "$@"
+  '';
+
   editorTools = with pkgs; [
+    mermaidRenderer
     fzf fd ripgrep imagemagick glib.out xclip wl-clipboard xdg-utils
     nil lua-language-server bash-language-server clang-tools pyright
     rust-analyzer marksman vscode-langservers-extracted typescript-language-server

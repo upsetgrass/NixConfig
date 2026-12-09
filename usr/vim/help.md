@@ -12,6 +12,8 @@
 - `<leader>tt`    打开/关闭浮动终端
 - `<leader>sw`    切换当前窗口自动换行（`:set wrap` / `:set nowrap`）
 - `<leader>h`     打开/关闭本帮助
+- `<leader>i`     切换光标处图片预览（手动触发）
+- `<leader>mm`    切换 Mermaid 图片预览（当前正文窗口内，不自动弹出）
 - `<leader>mp`    打开/关闭当前 Markdown 文件的浏览器实时预览
 - `<leader>mo`    打开/重新打开 Markdown 预览；也可单击 Markdown 状态栏中的预览地址
 - `Ctrl+o`        回到跳转前的位置
