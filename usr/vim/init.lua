@@ -425,8 +425,8 @@ vim.g.mkdp_refresh_slow = 0
 vim.g.mkdp_command_for_global = 0
 vim.g.mkdp_open_to_the_world = 0
 vim.g.mkdp_open_ip = "127.0.0.1"
-vim.g.mkdp_echo_preview_url = 1
 vim.g.mkdp_page_title = "${name} - Markdown Preview"
+require("nixconfig.markdown").setup()
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "markdown",
   callback = function(event)

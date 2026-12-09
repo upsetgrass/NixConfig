@@ -138,7 +138,7 @@ Treesitter 负责语法高亮；`:LspInfo` 查看 LSP 连接，`:Inspect` 查看
 
 打开 `.md` 文件后按 `<leader>mp`，`markdown-preview.nvim` 会使用系统默认浏览器打开渲染后的整篇文档；再次按 `<leader>mp` 关闭预览服务。预览包含标题、列表、表格、代码块、任务列表、链接和图片，编辑或保存文件后浏览器会自动刷新。预览只监听本机 `127.0.0.1`，不会向局域网开放。
 
-也可以直接使用 `:MarkdownPreview`、`:MarkdownPreviewStop` 和 `:MarkdownPreviewToggle`。该命令只对 Markdown 缓冲区启用；若浏览器没有自动打开，命令行会显示本地预览 URL，可复制到浏览器访问。
+也可以直接使用 `:MarkdownPreview`、`:MarkdownPreviewStop` 和 `:MarkdownPreviewToggle`。该命令只对 Markdown 缓冲区启用。预览启动后，地址显示在当前 Markdown 窗口底部的状态栏中，鼠标左键单击地址即可重新打开浏览器，无需 Ctrl；也可按 `<leader>mo` 打开或重新打开当前文档的预览。原来的命令区 `Preview page: ...` 只是普通提示文字，不是可点击控件。
 
 ## 终端和其他命令
 

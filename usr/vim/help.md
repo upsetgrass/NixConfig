@@ -13,6 +13,7 @@
 - `<leader>sw`    切换当前窗口自动换行（`:set wrap` / `:set nowrap`）
 - `<leader>h`     打开/关闭本帮助
 - `<leader>mp`    打开/关闭当前 Markdown 文件的浏览器实时预览
+- `<leader>mo`    打开/重新打开 Markdown 预览；也可单击 Markdown 状态栏中的预览地址
 - `Ctrl+o`        回到跳转前的位置
 - `:close`        关闭光标所在窗口
 - `<leader>gp`    浮窗预览光标所在的变更块
