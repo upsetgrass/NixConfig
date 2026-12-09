@@ -99,6 +99,16 @@ pi-install-plugins
 Superpowers 的源码版本，由 Home Manager 链接到用户 skills 目录，只加载这一个
 skill。启用后可用 `/skill:systematic-debugging` 显式调用。
 
+`naming-audit` 现按用户提供的语义审查规范本地维护，源文件在
+`usr/pi/skills/naming-audit/SKILL.md`，通过 `home.nix` 链接到
+`~/.pi/agent/skills/naming-audit`，替代此前 `cystema/skills` 版本。
+覆盖代码、API、Schema、文件、架构和文档，以含义准确、概念与名称对应明确、
+边界清晰、易于区分四个测试判断，按 P1/P2/P3 报告证据、置信度和覆盖缺口。
+默认只审查，不改名或修改文件；实施前须明确授权并核对迁移敏感面。
+运行 `home-manager switch` 后，在已有 Pi 会话执行 `/reload`，
+用 `/skill:naming-audit <文件或目录>` 调用。
+这是 NixConfig 管理的用户级 skill，在其他项目中也可使用。
+
 `ub-mode` 是从 unclebob/ub-mode 的提交
 `3da62bf3fcfd2034de41f30d920d2739e566171f` 本地改写的独立 skill，
 其内容在 `usr/pi/skills/ub-mode/SKILL.md`，按上游 MIT 许可保留 LICENSE。
