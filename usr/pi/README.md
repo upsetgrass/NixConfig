@@ -1,7 +1,7 @@
 # Pi Home Manager 配置
 
 Pi 和 Node.js 由 `usr/pi/home.nix` 读取本目录的 `default.nix` 软件列表安装。
-Pi 1.5.2 在 `resume-package.nix` 中单独固定，不改变其他软件使用的 Nixpkgs 版本。应用配置：
+Pi 的版本在 `resume-package.nix` 中单独固定，不改变其他软件使用的 Nixpkgs 版本。应用配置：
 
 ```bash
 home-manager switch
@@ -153,6 +153,40 @@ Pi 1.4.0/1.5.2 **没有**可以写进配置的排序项，排序状态也不持�
 provider、凭据、连接设置和清单之外的模型；同 ID 的模型由仓库声明的元数据
 覆盖，其他本机字段保留。`configure-models.sh` 在这一次合并中也写入
 DeepSeek 的密钥读取命令，避免连续两次重写同一份文件。
+
+## 模型选择器
+
+`model-picker-order.patch` 在 `/model` 中按模型 ID 置顶：GPT‑6.1 → 6.2 → 6.3 → DeepSeek → Claude → 图像相关条目 → 其余。
+补丁只影响选择器的显示顺序，不改默认模型、搜索匹配规则或 `Ctrl+P` 的轮换顺序。
+修改补丁后运行 `home-manager switch` 并重启 Pi。
+
+## AI901 新分组：Pi Codex 组件
+
+旧 AI901 分组的 GPT 模型已不再由当前密钥支持，`/v1/responses` 会返回
+`API_KEY_MODEL_NOT_IN_GROUPS`。新分组改用站点下载的 Pi Codex 组件：
+它用站点专用密钥换取短期令牌，请求发往 `https://i.ai901.top/backend-api`，
+提供 `sub2api-codex` provider。站点要求 Pi 至少 1.9.1；本仓库的
+`resume-package.nix` 固定为 1.10.0。
+
+组件代码固定在本仓库的 `usr/pi/extensions/sub2api-pi-codex/`。Home Manager
+activation 将其复制到 `~/.pi/agent/extensions/sub2api-pi-codex/`（必须是真实
+文件，组件按 `index.ts` 所在目录读取密钥），并把本机密钥写入同目录。
+**密钥不进入 Git 或 Nix Store**：保存在 `~/.config/ai901/site-key.json`（600），
+由 `install-sub2api-codex.sh` 写入并保持 600。
+更换密钥时，从站点重新下载组件包，把新的 `site-key.json` 复制到上述私有路径，
+运行 `home-manager switch`，再在 Pi 中 `/reload`。
+
+本机初始化：
+
+```bash
+install -d -m 700 ~/.config/ai901
+install -m 600 /path/to/sub2api-pi-codex/site-key.json ~/.config/ai901/site-key.json
+home-manager switch
+```
+
+之后在 Pi 中 `/reload`，用 `/model` 选择 `sub2api-codex` 下的模型；
+无需 `/login`。旧的 `ai901` provider 仍保留给当前密钥实际支持的模型，
+不要继续选择其不支持的原 GPT 条目。
 
 ## 中转站模型清单
 
