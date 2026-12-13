@@ -5,3 +5,26 @@ vim/state/
 /result
 /result-*
 */edge/*
+
+# —— 凭据与密钥：绝不提交到公开仓库 ——
+# AI901 Pi Codex 站点密钥（下载包随附，复制组件时勿带进来）
+site-key.json
+**/site-key.json
+# Pi 凭据与本地模型鉴权文件
+**/auth.json
+# 本机 API 密钥文件（如 ~/.config/deepseek/api-key）
+api-key
+api_key
+**/api-key
+**/api_key
+# 环境变量与私钥
+.env
+.env.*
+!.env.example
+*.pem
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+id_ecdsa
+id_ecdsa.*
