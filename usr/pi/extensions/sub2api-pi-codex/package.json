@@ -1,0 +1,8 @@
+{
+  "name": "sub2api-pi-codex",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "本站 PI Codex Auth 组件",
+  "pi": { "extensions": ["./index.ts"] }
+}

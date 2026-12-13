@@ -61,6 +61,13 @@ in
 
   home.file.".pi/agent/skills/naming-audit".source = ./skills/naming-audit;
 
+  # 本站 AI901 的 Pi Codex 组件：代码随仓库管理，激活时复制到扩展目录；
+  # site-key.json 由私有文件写入，均不进入 Git 或 Nix Store。
+  home.activation.ai901SiteKey = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    ${pkgs.bash}/bin/bash ${./install-sub2api-codex.sh} \
+      ${pkgs.coreutils}/bin ${./extensions/sub2api-pi-codex}
+  '';
+
   home.file.".pi/agent/skills/systematic-debugging".source =
     "${superpowers}/skills/systematic-debugging";
 
