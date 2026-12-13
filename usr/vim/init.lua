@@ -92,6 +92,11 @@ require("ibl").setup({
 })
 
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>", { silent = true })
+vim.keymap.set("n", "<leader>p", function()
+  local last_line = vim.api.nvim_buf_line_count(0)
+  local target_line = vim.api.nvim_win_get_cursor(0)[1] == last_line and 1 or last_line
+  vim.api.nvim_win_set_cursor(0, { target_line, 0 })
+end, { desc = "Toggle between first and last line" })
 vim.keymap.set("n", "<leader>w", "<cmd>write<CR>", { silent = true })
 vim.keymap.set("n", "<leader>sw", function()
   vim.wo.wrap = not vim.wo.wrap
@@ -407,7 +412,14 @@ vim.keymap.set("n", "<leader>f", function()
 end, { desc = "Find project file in bottom window" })
 vim.keymap.set("n", "<leader>g", function()
   fzf.live_grep(fzf_bottom_window())
-end, { desc = "Search project text in bottom window" })
+end, { desc = "Search project text, respecting ignore files" })
+vim.keymap.set("n", "<leader>gg", function()
+  fzf.live_grep(vim.tbl_extend("force", fzf_bottom_window(), {
+    hidden = true,
+    no_ignore = true,
+    rg_opts = "--column --line-number --no-heading --color=always --ignore-case --max-columns=4096 -g '!.git' -e",
+  }))
+end, { desc = "Search all project text, including ignored files" })
 vim.keymap.set("n", "<leader>b", "<cmd>FzfLua buffers<CR>", { desc = "Find open buffer" })
 vim.keymap.set("n", "<leader>fc", function()
   local ignore = vim.g.fzf_ignore_case ~= false
