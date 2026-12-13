@@ -1,0 +1,49 @@
+--- a/packages/coding-agent/src/modes/interactive/components/model-selector.ts
++++ b/packages/coding-agent/src/modes/interactive/components/model-selector.ts
+@@ -36,6 +36,16 @@
+ type ModelScope = "all" | "scoped";
+ 
+ const MAX_VISIBLE = 10;
++
++function modelFamilyRank(id: string): number {
++	const name = id.slice(id.lastIndexOf("/") + 1).toLowerCase();
++	const gptMinor = /^gpt-6\.([123])(?:\b|_)/.exec(name);
++	if (gptMinor) return Number(gptMinor[1]);
++	if (/^deepseek(?:-|$)/.test(name)) return 4;
++	if (/^claude(?:-|$)/.test(name)) return 5;
++	if (/(?:^|[-_])(?:image|imagen|imagine)(?:[-_.]|$)|^gemini-nano-banana(?:-|$)/.test(name)) return 6;
++	return 7;
++}
+ 
+ /**
+  * Component that renders a model selector with search
+@@ -156,6 +166,8 @@
+ 
+ 		// Render the current snapshot immediately, then refresh in the background.
+ 		this.loadModelsFromSnapshot();
++		// Keep the top-ranked rows visible on open, even if the current model is lower down.
++		if (this.selectedIndex > Math.floor(MAX_VISIBLE / 2)) this.selectedIndex = 0;
+ 		if (initialSearchInput) this.filterModels(initialSearchInput);
+ 		else this.updateList();
+ 		this.tui.requestRender();
+@@ -177,7 +189,7 @@
+ 			provider: scoped.model.provider,
+ 			id: scoped.model.id,
+ 			model: scoped.model,
+-		}));
++		})).sort((a, b) => modelFamilyRank(a.id) - modelFamilyRank(b.id));
+ 		this.activeModels = this.scope === "scoped" ? this.scopedModelItems : this.allModels;
+ 		this.filteredModels = this.activeModels;
+ 		const currentIndex = this.filteredModels.findIndex((item) => modelsAreEqual(this.currentModel, item.model));
+@@ -236,8 +248,10 @@
+ 
+ 	private sortModels(models: ModelItem[]): ModelItem[] {
+ 		const sorted = [...models];
+-		// Sort: current model first, default model second, then by provider.
++		// Sort by family, then use upstream ordering within each family.
+ 		sorted.sort((a, b) => {
++			const rank = modelFamilyRank(a.id) - modelFamilyRank(b.id);
++			if (rank !== 0) return rank;
+ 			const aIsCurrent = modelsAreEqual(this.currentModel, a.model);
+ 			const bIsCurrent = modelsAreEqual(this.currentModel, b.model);
+ 			if (aIsCurrent && !bIsCurrent) return -1;

@@ -4,6 +4,7 @@ let
   # Backport the nixpkgs 1.10.0 package without changing the shared pin.
   base = pkgs.pi-coding-agent.overrideAttrs (final: previous: {
     version = "1.10.0";
+    patches = (previous.patches or [ ]) ++ [ ./model-picker-order.patch ];
     src = pkgs.fetchFromGitHub {
       owner = "earendil-works";
       repo = "pi";
