@@ -6,7 +6,7 @@
 vim 文件名
 ```
 
-`vim` 是 Nix 构建的 Neovim。它使用临时的 XDG 配置与状态目录，不读取外部 Vim/Neovim 配置；退出后这些临时目录会清理。专用数据目录 `~/.local/share/nvim-nix/` 与下载缓存 `~/.cache/nvim-nix/` 会保留，使 Bloop 后台进程及项目 `.bsp` 中的构建工具路径在下次启动时仍有效。`<leader>` 默认为空格键。
+这个 `vim` 是 Nix 构建的 Neovim。它使用临时的 XDG 配置与状态目录，不读取外部 Vim/Neovim 配置；退出后这些临时目录会清理。专用数据目录 `~/.local/share/nvim-nix/` 与下载缓存 `~/.cache/nvim-nix/` 会保留，使 Bloop 后台进程及项目 `.bsp` 中的构建工具路径在下次启动时仍有效。打开 Markdown 预览时，只有浏览器子进程临时恢复桌面 XDG 应用关联；Neovim 自身仍使用隔离目录。`<leader>` 默认为空格键。
 
 ## 快捷键
 

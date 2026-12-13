@@ -109,6 +109,14 @@ let
       "$runtime_dir/config" "$runtime_dir/state" \
       "$persistent_data/nvim" "$persistent_cache"
 
+    # Browser children need desktop associations; Neovim keeps isolated XDG paths.
+    export NVIM_NIX_DESKTOP_CONFIG_HOME="''${XDG_CONFIG_HOME:-$HOME/.config}"
+    export NVIM_NIX_DESKTOP_DATA_HOME="''${XDG_DATA_HOME:-$HOME/.local/share}"
+    export NVIM_NIX_DESKTOP_STATE_HOME="''${XDG_STATE_HOME:-$HOME/.local/state}"
+    export NVIM_NIX_DESKTOP_CACHE_HOME="''${XDG_CACHE_HOME:-$HOME/.cache}"
+    export NVIM_NIX_DESKTOP_CONFIG_DIRS="''${XDG_CONFIG_DIRS:-/etc/xdg}"
+    export NVIM_NIX_DESKTOP_DATA_DIRS="''${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+
     export XDG_CONFIG_HOME="$runtime_dir/config"
     export XDG_DATA_HOME="$persistent_data"
     export XDG_STATE_HOME="$runtime_dir/state"
