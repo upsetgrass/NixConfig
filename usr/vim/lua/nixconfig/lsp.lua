@@ -224,29 +224,24 @@ return function(fzf, fzf_bottom_window)
     vim.lsp.enable(server)
   end
 
-  local function grep_symbol_fallback(action)
+  local function grep_references()
     local word = vim.fn.expand("<cword>")
     if word == "" then
       vim.notify("No symbol under cursor", vim.log.levels.WARN)
       return
     end
-    vim.notify("LSP returned no " .. action .. "; searching project text for: " .. word,
+    vim.notify("LSP returned no references; searching project text for: " .. word,
       vim.log.levels.WARN)
     fzf.grep_cword(fzf_bottom_window())
   end
 
-  local function lsp_locations_or_grep(kind)
-    local request = kind == "definition" and "textDocument/definition" or "textDocument/references"
-    local clients = vim.lsp.get_clients({ bufnr = 0, method = request })
-    if #clients == 0 then
-      grep_symbol_fallback(kind)
-      return
+  local function references_or_grep()
+    if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/references" }) == 0 then
+      return grep_references()
     end
-
-    local on_list = function(options)
+    vim.lsp.buf.references(nil, { on_list = function(options)
       if not options.items or vim.tbl_isempty(options.items) then
-        grep_symbol_fallback(kind)
-        return
+        return grep_references()
       end
       vim.fn.setqflist({}, " ", options)
       if #options.items == 1 then
@@ -254,27 +249,20 @@ return function(fzf, fzf_bottom_window)
       else
         vim.cmd("botright copen")
       end
-    end
-
-    if kind == "definition" then
-      vim.lsp.buf.definition({ on_list = on_list })
-    else
-      vim.lsp.buf.references(nil, { on_list = on_list })
-    end
+    end })
   end
 
-  vim.keymap.set("n", "gd", function() lsp_locations_or_grep("definition") end,
-    { silent = true, desc = "LSP definition, project grep fallback" })
-  vim.keymap.set("n", "gr", function() lsp_locations_or_grep("references") end,
+  vim.keymap.set("n", "gd", vim.lsp.buf.definition, { silent = true, desc = "Go to definition" })
+  vim.keymap.set("n", "gr", references_or_grep,
     { silent = true, desc = "LSP references, project grep fallback" })
 
   vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(event)
       local opts = { buffer = event.buf, silent = true }
-      vim.keymap.set("n", "<C-CR>", function() lsp_locations_or_grep("definition") end, opts)
+      vim.keymap.set("n", "<C-CR>", vim.lsp.buf.definition, opts)
       vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
-      vim.keymap.set("n", "<C-Space>", function() lsp_locations_or_grep("references") end, opts)
-      vim.keymap.set("n", "<C-@>", function() lsp_locations_or_grep("references") end, opts)
+      vim.keymap.set("n", "<C-Space>", references_or_grep, opts)
+      vim.keymap.set("n", "<C-@>", references_or_grep, opts)
       vim.keymap.set("n", "<leader>ci", vim.lsp.buf.incoming_calls, opts)
       vim.keymap.set("n", "<leader>co", vim.lsp.buf.outgoing_calls, opts)
       vim.keymap.set("n", "gi", vim.lsp.buf.implementation, opts)

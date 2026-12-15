@@ -55,7 +55,7 @@
   - `:MetalsRestartMetals` Bloop 连接失败或导入完成后重启 Metals
   - `:MetalsLog`: 查看项目日志（`q` 关闭，`:edit!` 刷新）
   - 日志出现 `BSP ... Compilation failed` 表示项目构建定义报错，不是 Metals 未启动
-- `gd` / `Ctrl-Enter`  跳转符号定义；LSP 无结果时搜索项目文本
+- `gd` / `Ctrl-Enter`  跳到定义；多处定义列出候选，无结果只提示。全文搜索用 `<leader>g`
 - `gr` / `Ctrl-Space`  查找符号引用；LSP 无结果时搜索项目文本
 - `<leader>ci`         查找哪些函数/方法调用了当前函数/方法
 - `<leader>co`         查看当前函数调用了哪些函数

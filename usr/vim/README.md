@@ -170,7 +170,7 @@ Java、C#、PHP、Ruby、Zig、Verilog/SystemVerilog、YAML 和 TOML 当前已�
 | Markdown / HTML / CSS / JSON | 分别使用 `marksman` 和 VS Code language servers，提供文档符号、补全、诊断及可用的跳转能力。 |
 | JavaScript / TypeScript | `typescript-language-server`，识别 `package.json`、`tsconfig.json`、`jsconfig.json` 或 `.git`。 |
 
-把光标放在函数或符号名称上，`gd` 跳到定义，`gr` 列出引用，`<leader>ci` 列出调用者，`<leader>co` 列出被调用函数。`gd` / `gr` 优先使用精确的 LSP 语义结果；服务器未连接或没有返回结果时，会自动在底部打开当前符号的项目文本搜索，避免跨文件查询静默失败。结果列表用 `Enter` 打开，`:copen` 重新打开列表。调用层级是否可用取决于服务器。`:LspInfo` 查看连接，`:checkhealth vim.lsp` 查看启动问题。
+把光标放在函数或符号名称上，`gd` 跳到定义，`gr` 列出引用，`<leader>ci` 列出调用者，`<leader>co` 列出被调用函数。`gd` / `Ctrl-Enter` 只查 LSP 定义：唯一结果直接跳转，多处定义列出候选，未连接或无结果时只提示。需要全文搜索时按 `<leader>g`。`gr` 在没有可用的引用服务时仍回退到项目文本搜索。结果列表用 `Enter` 打开，`:copen` 重新打开列表。调用层级是否可用取决于服务器。`:LspInfo` 查看连接，`:checkhealth vim.lsp` 查看启动问题。
 当前 LuaLS 不提供调用层级接口，Lua 中用 `gr` 查找调用位置；`<leader>ci` / `<leader>co` 用于支持该接口的服务器。
 
 引用/调用列表用 `:cclose` 关闭，或在列表中按 `q`；`:copen` 可重新打开。`:LspInfo` 打开 LSP 健康检查，`:MetalsLog` 打开当前项目的 `.metals/metals.log`，跳到日志末尾；日志窗口按 `q` 关闭，用 `:edit!` 重新加载最新内容。`:messages` 查看 Neovim 收到的提示。普通模式 `Ctrl-Space` 同时兼容终端发送的 `Ctrl-@`；`Ctrl-Enter` 需要终端支持独立传输这个组合键，否则使用 `gd`。
