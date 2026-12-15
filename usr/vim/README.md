@@ -179,4 +179,4 @@ Java、C#、PHP、Ruby、Zig、Verilog/SystemVerilog、YAML 和 TOML 当前已�
 
 Metals 能连接但跳转不完整时，先执行 `:MetalsLog`。可用 `:MetalsInfo` 查看当前工作区和构建服务器，`:MetalsRunDoctor` 检查导入状态，`:MetalsImportBuild` 重新导入构建。若 Mill 项目仍连 Mill BSP，执行 `:MetalsSwitchBsp` 并选择 Bloop；若旧索引已损坏，用 `:MetalsResetWorkspace` 清理工作区并重建。`.metals/` 和 `.bloop/` 是项目级生成状态，重置后首次导入可能花几分钟。如果日志中出现 `BSP server ... compile Compilation failed`，说明项目构建目标自身有编译错误，需先修复相关源码。
 
-Mill 的构建文件比 `.bloop` 配置新时，本环境先在后台完成 Bloop 导出，再启动 Metals，避免 Bloop 读入旧配置。若出现 `Failed to connect with build server`，先看 `:MetalsLog`；确认导出完成后执行 `:MetalsRestartMetals`，或退出后重新进入。`gd` 有时能在索引未完成时猜到定义，但 `gr` 必须等相关 target 编译并生成 SemanticDB；如果日志报告 `Compilation failed`，先修复报错源码。
+Mill 的构建文件比 `.bloop` 配置新时，先在后台导出 Bloop 配置，再启动 Metals。若 BSP 记录的是 Nix 内部文件 `.mill-wrapped`，则使用同目录、同版本的 `mill` 启动脚本。若出现 `Failed to connect with build server`，先看 `:MetalsLog`；确认导出完成后执行 `:MetalsRestartMetals`，或退出后重新进入。`gd` 有时能在索引未完成时猜到定义，但 `gr` 必须等相关 target 编译并生成 SemanticDB；如果日志报告 `Compilation failed`，先修复报错源码。

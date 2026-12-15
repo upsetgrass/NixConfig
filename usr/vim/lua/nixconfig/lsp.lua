@@ -91,6 +91,10 @@ return function(fzf, fzf_bottom_window)
       if vim.fn.filereadable(bsp_config) == 1 then
         local ok, bsp = pcall(vim.json.decode, table.concat(vim.fn.readfile(bsp_config), "\n"))
         local executable = ok and type(bsp) == "table" and type(bsp.argv) == "table" and bsp.argv[1]
+        -- Nix's .mill-wrapped has no shebang; use the same package's launcher.
+        if type(executable) == "string" then
+          executable = executable:gsub("/%.mill%-wrapped$", "/mill")
+        end
         if type(executable) == "string" and vim.fn.executable(executable) == 1 then
           config.settings.millScript = executable
         end
@@ -146,7 +150,7 @@ return function(fzf, fzf_bottom_window)
     end
     mill_import_jobs[root] = { [bufnr] = true }
     vim.notify("Metals: exporting Mill build to Bloop before LSP startup", vim.log.levels.INFO)
-    vim.system({ mill, "--import", "ivy:com.lihaoyi::mill-contrib-bloop:",
+    local started, err = pcall(vim.system, { mill, "--import", "ivy:com.lihaoyi::mill-contrib-bloop:",
       "mill.contrib.bloop.Bloop/install" }, { cwd = root, text = true }, function(result)
       vim.schedule(function()
         local buffers = mill_import_jobs[root] or {}
@@ -159,6 +163,11 @@ return function(fzf, fzf_bottom_window)
         for pending_buf in pairs(buffers) do attach_metals(pending_buf) end
       end)
     end)
+    if not started then
+      -- A spawn error never runs the callback; don't leave later buffers queued.
+      mill_import_jobs[root] = nil
+      vim.notify("Metals: cannot start " .. mill .. ": " .. tostring(err), vim.log.levels.ERROR)
+    end
   end
 
   local metals_group = vim.api.nvim_create_augroup("nvim_metals", { clear = true })
