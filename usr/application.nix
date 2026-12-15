@@ -21,6 +21,7 @@ with pkgs; [
   nix-search-cli
   poppler-utils
   scala-cli
+  netlify-cli
   # dingdingTalk
   # weChat
   # vscode
