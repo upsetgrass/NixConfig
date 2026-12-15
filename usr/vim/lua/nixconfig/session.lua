@@ -175,7 +175,8 @@ return function(startup_arg_path, outline)
         outline_view = window_view(outline_win),
         code_layout = code_layout, code_windows = code_windows,
         active_code_id = win_to_id[code_win], focus_code_id = win_to_id[current_win],
-        window_count = #vim.api.nvim_list_wins(), window_geometry = layout_sizes.capture(),
+        -- Count splits like layout.capture(); context floats are not restored windows.
+        window_count = vim.fn.winnr("$"), window_geometry = layout_sizes.capture(),
         focus = current_win == tree_win and "tree"
           or current_win == outline_win and "outline" or "code",
       }
