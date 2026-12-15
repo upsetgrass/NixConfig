@@ -13,6 +13,7 @@
 - `:e!`           外部修改文件后，将修改应用到vim文件中（当前vim的修改会被覆盖）
 - `<leader>tt`    打开/关闭浮动终端
 - `<leader>sw`    切换当前窗口自动换行（`:set wrap` / `:set nowrap`）
+- `:TSContext toggle`  开关顶部上下文；各分屏按顶部正文显示外层定义或 Markdown 标题（最多三行）
 - `<leader>h`     打开/关闭本帮助
 - `<leader>i`     切换光标处图片预览（手动触发）
 - `<leader>mm`    切换 Mermaid 图片预览（当前正文窗口内，不自动弹出）

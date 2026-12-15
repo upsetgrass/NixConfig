@@ -70,6 +70,7 @@ let
       nvim-lspconfig
       nvim-metals
       onedark-nvim
+      nvim-treesitter-context
       (nvim-treesitter.withPlugins (parsers: map (name: builtins.getAttr name parsers) [
         "bash" "c" "cpp" "c_sharp" "css" "go" "html" "java"
         "javascript" "json" "lua" "make" "markdown" "markdown_inline"

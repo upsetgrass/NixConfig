@@ -649,6 +649,14 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+require("treesitter-context").setup({
+  mode = "topline",
+  multiwindow = true,
+  max_lines = 3,
+  multiline_threshold = 1,
+  on_attach = function(buf) return vim.bo[buf].buftype == "" end,
+})
+
 require("nixconfig.lsp")(fzf, fzf_bottom_window)
 
 require("snacks").setup({
