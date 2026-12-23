@@ -68,6 +68,12 @@ in
 
   home.file.".pi/agent/skills/naming-audit".source = ./skills/naming-audit;
 
+  # 按设计元素组织的惰性目录布局（lazy tree），以及配套的 TDD 流程 skill。
+  home.file.".pi/agent/skills/lazy-tree-layout".source = ./skills/lazy-tree-layout;
+
+  home.file.".pi/agent/skills/test-driven-development".source =
+    ./skills/test-driven-development;
+
   # 本站 AI901 的 Pi Codex 组件：代码随仓库管理，激活时复制到扩展目录；
   # site-key.json 由私有文件写入，均不进入 Git 或 Nix Store。
   home.activation.ai901SiteKey = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
