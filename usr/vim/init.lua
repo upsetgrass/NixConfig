@@ -310,36 +310,55 @@ tree_events.subscribe(tree_events.Event.TreeRendered, function()
   restoring_tree_cursor = false
 end)
 local tree_refresh_timer
-local function refresh_tree_git_status()
-  -- Reloading rebuilds the rendered node list while preserving only the old
-  -- line number.  When Git results change the visible rows this can move the
-  -- cursor to another node, so never refresh while the user is navigating the
-  -- tree.  `R` remains available for an explicit refresh.
+local tree_refresh_inflight = {}
+local function refresh_tree_git_status(path)
+  -- Do not call nvim-tree.reload() here: it synchronously runs `git status`
+  -- for every known project and blocks all input on large repositories.
   if vim.bo.filetype == "NvimTree" then return end
   if tree_refresh_timer then tree_refresh_timer:stop() end
   tree_refresh_timer = vim.defer_fn(function()
     tree_refresh_timer = nil
-    -- The user may have entered the tree after this refresh was scheduled.
-    -- Never rebuild its nodes while the cursor is being moved there.
     if vim.bo.filetype == "NvimTree" then return end
     local tree = require("nvim-tree.api")
     if not tree.tree.is_visible() then return end
-    local selected = tree.tree.get_node_under_cursor()
-    local selected_path = selected and selected.absolute_path
-    tree.tree.reload()
-    -- A reload preserves the old line, not the node on that line.  Restore the
-    -- selected file/directory by identity so Git rendering cannot move it.
-    if selected_path and vim.uv.fs_stat(selected_path) then
-      restore_tree_cursor(selected_path)
-    end
+
+    local git = require("nvim-tree.git")
+    local explorer = require("nvim-tree.core").get_explorer()
+    local cwd = path and vim.fn.fnamemodify(path, ":h") or vim.fn.getcwd()
+    local toplevel = git.get_toplevel(cwd)
+    if not toplevel or tree_refresh_inflight[toplevel] then return end
+    tree_refresh_inflight[toplevel] = true
+    local refresh_path = path
+      and (path == toplevel or path:sub(1, #toplevel + 1) == toplevel .. "/")
+      and path or nil
+    git.reload_project(toplevel, refresh_path, function()
+      tree_refresh_inflight[toplevel] = nil
+      if not explorer or not tree.tree.is_visible() then return end
+      local project = git.get_project(toplevel) or {}
+      if refresh_path then
+        local node = explorer:get_node_from_path(refresh_path)
+        while node do
+          node:update_git_status(node.parent and node.parent:is_git_ignored() or false, project)
+          node = node.parent
+        end
+      else
+        git.reload_node_status(explorer, { [toplevel] = project })
+      end
+      explorer.renderer:draw()
+    end)
   end, 150)
 end
-vim.api.nvim_create_autocmd({ "TermLeave", "TermClose", "BufWritePost" }, {
-  callback = refresh_tree_git_status,
+vim.api.nvim_create_autocmd({ "TermLeave", "TermClose" }, {
+  callback = function() refresh_tree_git_status() end,
+})
+vim.api.nvim_create_autocmd("BufWritePost", {
+  callback = function(event)
+    refresh_tree_git_status(vim.api.nvim_buf_get_name(event.buf))
+  end,
 })
 vim.api.nvim_create_autocmd("BufEnter", {
   pattern = { "*/.git/index", "*/.git/HEAD" },
-  callback = refresh_tree_git_status,
+  callback = function() refresh_tree_git_status() end,
 })
 vim.keymap.set("n", "<leader>e", "<cmd>NvimTreeToggle<CR>", { desc = "Toggle project tree" })
 vim.keymap.set("n", "<leader>E", "<cmd>NvimTreeFindFile<CR>", { desc = "Reveal current file" })
