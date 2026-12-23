@@ -104,6 +104,8 @@ in
       symbol_map U+2E80-U+9FFF,U+F900-U+FAFF,U+FF00-U+FFEF,U+20000-U+323AF 等距更纱黑体 SC
       # Kitty uses a file name here. Child programs expect a D-Bus address.
       env IBUS_ADDRESS
+      # Kitty 的 Nix Mesa 路径会导致 Ubuntu WebKit 子进程初始化 EGL 时崩溃。
+      env __EGL_VENDOR_LIBRARY_FILENAMES
     '';
   };
 
