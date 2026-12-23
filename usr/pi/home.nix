@@ -13,6 +13,8 @@ let
     "npm:@shelken/pi-co-authored-by@0.2.19" # 自动添加协作者
   ];
 
+  thinkingHint = "${pkgs.nodejs_24}/bin/node ${./open-tui-thinking-hint.mjs}";
+
   superpowers = pkgs.fetchFromGitHub {
     owner = "obra";
     repo = "superpowers";
@@ -33,9 +35,14 @@ in
     (pkgs.writeShellScriptBin "pi-install-plugins" ''
       set -euo pipefail
       ${lib.concatMapStringsSep "\n" (p: "${pi}/bin/pi add ${lib.escapeShellArg p}") piPlugins}
+      ${thinkingHint}
       ${pi}/bin/pi list
     '')
   ];
+
+  home.activation.piThinkingHint = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${thinkingHint}
+  '';
 
   # Keep credentials private; merge only the public model catalog into the
   # user's writable models.json. Pi reloads it whenever /model opens.

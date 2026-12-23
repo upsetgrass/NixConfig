@@ -38,6 +38,8 @@ Home Manager 管理：
 - `/hotkeys` 的 `Action` 列和内置动作说明由 `localize-hotkeys.mjs` 翻译为中文；
   快捷键和扩展提供的说明保持原样。修改翻译后需重新构建并启动 Pi。
 
+`open-tui-thinking-hint.mjs` 在 `pi-open-tui` 底栏的推理等级后显示 `high (Shift+Tab)`。`home-manager switch` 和 `pi-install-plugins` 都会应用此补丁，已打开的会话执行 `/reload` 即可生效。
+
 ## 终端标签状态
 
 `extensions/tab-status.ts` 让 GNOME Terminal 等支持动态标题的终端显示
