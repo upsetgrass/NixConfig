@@ -29,6 +29,14 @@ let
   # Leave room for the search box, borders, scroll count, and standard footer.
   visibleRows = "Math.max(1,(process.stdout.rows||24)-14)";
   bundleAnchor = "onRenameSession;onError;maxVisible=10;";
+  defaults = builtins.fromJSON (builtins.readFile ./settings.json);
+  # /resume reuses parsed CLI options, even when provider auth is not ready yet.
+  selectModel = ''
+    if (appMode === "interactive" && !parsed.model && !parsed.models && !parsed.provider &&
+        !parsed.apiKey && !parsed.noExtensions && !parsed.help && parsed.listModels === undefined) {
+      parsed.model = "${defaults.defaultProvider}/${defaults.defaultModel}";
+    }
+  '';
 in
 pkgs.runCommand "${base.name}-adaptive-resume" { inherit (base) meta; } ''
   # Patch the packaged output to reuse nixpkgs' cached Pi build.
@@ -45,6 +53,11 @@ pkgs.runCommand "${base.name}-adaptive-resume" { inherit (base) meta; } ''
     --replace-fail '${bundleAnchor}' 'onRenameSession;onError;get maxVisible(){return ${visibleRows}}'
   substituteInPlace "$dist/modes/interactive/components/session-selector.js" \
     --replace-fail 'maxVisible = 10;' 'get maxVisible() { return ${visibleRows}; }'
+
+  for entry in "$dist/main.js" "''${chunks[0]}"; do
+    substituteInPlace "$entry" \
+      --replace-fail 'time("createRuntime");' '${selectModel}time("createRuntime");'
+  done
 
   mapfile -t hotkeysChunks < <(grep -lF '**Navigation**' "$dist"/bundle/chunks/*.js)
   if [ "''${#hotkeysChunks[@]}" -ne 1 ]; then

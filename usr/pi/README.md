@@ -157,6 +157,12 @@ DeepSeek 的密钥读取命令，避免连续两次重写同一份文件。
 
 ## 模型选择器
 
+交互式 `pi` 启动和 `/resume` 默认按本目录 `settings.json` 显式选择
+`sub2api-codex/gpt-6.3-astra`，即使旧会话使用其他模型也一样。要临时换模型用
+`/model`，要让本次启动及后续恢复都用其他模型，运行 `pi --model <provider/id>`。
+`--models`、禁用扩展和非交互模式保留原行为。修改仓库中的默认值后运行
+`home-manager switch` 并重新启动 Pi。
+
 `model-picker-order.patch` 在 `/model` 中按模型 ID 置顶：GPT‑6.1 → 6.2 → 6.3 → DeepSeek → Claude → 图像相关条目 → 其余。
 补丁只影响选择器的显示顺序，不改默认模型、搜索匹配规则或 `Ctrl+P` 的轮换顺序。
 修改补丁后运行 `home-manager switch` 并重启 Pi。
